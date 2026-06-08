@@ -838,6 +838,14 @@ export class Memcached extends EventEmitter {
               this._buffer(socket, data)
             },
             end: socket.end,
+            // Without an 'error' listener, a socket-level error (e.g. a peer
+            // ECONNRESET on a pooled connection) is emitted with no handler and
+            // Node escalates it to an uncaughtException, crashing the whole
+            // process. Route it through the existing connection-issue path,
+            // which ends the socket and drives reconnect/failover/removal.
+            error: (error: Error) => {
+              this._connectionIssue(error.toString(), socket)
+            },
           })
 
           // connect the net.Stream (or net.Socket) [port, hostname]

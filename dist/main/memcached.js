@@ -547,6 +547,9 @@ class Memcached extends events_1.EventEmitter {
                             this._buffer(socket, data);
                         },
                         end: socket.end,
+                        error: (error) => {
+                            this._connectionIssue(error.toString(), socket);
+                        },
                     });
                     socket.connect.apply(socket, socket.tokens);
                     return Promise.resolve(socket);
